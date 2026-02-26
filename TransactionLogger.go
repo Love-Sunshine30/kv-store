@@ -85,6 +85,7 @@ func (l *FileTransactionLogger) Run() {
 	}()
 }
 
+// Reads logfile and convert each line to Event type
 func (l *FileTransactionLogger) ReadEvents() (<-chan Event, <-chan error) {
 	scanner := bufio.NewScanner(l.file)
 	outEvent := make(chan Event)

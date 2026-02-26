@@ -28,6 +28,9 @@ func PutValue(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	// write the Put transactiong to the log file
+	logger.WritePut(key, string(value))
+
 	w.WriteHeader(http.StatusCreated)
 }
 
@@ -54,6 +57,9 @@ func DeleteValue(w http.ResponseWriter, r *http.Request) {
 	key := mux.Vars(r)["key"]
 
 	_ = Delete(key)
+
+	// write the delete transaction to the log
+	logger.WriteDelete(key)
 
 	w.Write([]byte("deleted"))
 }

@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"sync"
 )
 
@@ -42,4 +43,33 @@ func Delete(key string) error {
 	store.Unlock()
 
 	return nil
+}
+
+// TransactionLogger
+var logger TransactionLogger
+
+func initializeTransactionLog() error {
+	var err error
+
+	logger, err = NewFileTransactionLogger("transaction.log")
+	if err != nil {
+		return fmt.Errorf("Failed to create log file %w", err)
+	}
+	events, errors := logger.ReadEvents()
+	e, ok := Event{}, true
+
+	for ok && err == nil {
+		select {
+		case err, ok = <-errors:
+		case e, ok = <-events:
+			switch e.EventType {
+			case EventDelete:
+				Delete(e.Key)
+			case EventPut:
+				Put(e.Key, e.Value)
+			}
+		}
+	}
+	logger.Run()
+	return err
 }
